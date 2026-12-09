@@ -1,0 +1,40 @@
+application:
+  subdomain: changedetection
+  multi_instance: false
+  upstreams:
+    - location: /
+      backend: http://changedetection:5000/
+  injects:
+    - id: login-autofill
+      on: browser
+      when:
+        - /login
+      do:
+        - src: builtin://simple-inject-password
+          params:
+            user: defaultuser@changedetection.io
+            password: |-
+              {{ .U.login_secret | replace "\r" "" | replace "\n" "\n              " }}
+            userSelector: '#email'
+            passwordSelector: '#password'
+            autoSubmit: false
+services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.60.10
+    run_as: "1000:1000"
+    command: python /lzcapp/pkg/content/start.py
+    environment:
+      - PORT=5000
+      - BASE_URL=https://{{ .S.AppDomain }}
+      - USE_X_SETTINGS=1
+      - DISABLE_VERSION_CHECK=true
+      - LLM_FEATURES_DISABLED=true
+      - CD_AUTH_SALT={{ stable_secret "changedetection-native-auth-salt" }}
+      - |-
+        CD_LOGIN_SECRET={{ .U.login_secret | replace "\r" "" | replace "\n" "\n        " }}
+    binds:
+      - /lzcapp/var/data:/datastore
+usage: |
+  网页变更监控与历史对比。本包不附带 Playwright/Chromium 服务；普通 HTTP 抓取之外的动态渲染、视觉选区或浏览器步骤可能不可用。
+  保留懒猫入口认证，原生 /login 仅需要部署参数的共享密码，自动填充但不自动提交。
+  启动时按上游格式生成 PBKDF2-SHA256 摘要，不记录明文或摘要到日志。数据持久化在 /lzcapp/var/data，使用 UID 1000 属主映射（需系统 1.6.0+）。

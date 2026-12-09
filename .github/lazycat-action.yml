@@ -1,0 +1,37 @@
+version: 1
+
+project:
+  root: .
+  build_config: lzc-build.yml
+  package_file: package.yml
+  output: dist/changedetection.lpk
+  target_arch: amd64
+
+update:
+  strategy: publish
+  allow_downgrade: false
+  version_source:
+    type: image
+    image: changedetection
+
+build:
+  run_buildscript: false
+
+images:
+  - id: changedetection
+    target: service
+    service: changedetection
+    source: ghcr.io/dgtlmoon/changedetection.io
+    channel: stable
+    tag_regex: '^\d+\.\d+\.\d+$'
+    delivery:
+      mode: direct
+
+stores:
+  official:
+    enabled: false
+  private:
+    enabled: true
+    skip_if_version_exists: true
+    name: changedetection.io
+    summary: 自托管网页内容变更监控与历史对比工具，支持多渠道通知。
