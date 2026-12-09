@@ -1,5 +1,5 @@
 package: community.lazycat.app.changedetection
-version: 0.60.10
+version: 0.71.1
 name: changedetection.io
 description: Website content change monitoring with persistent watch history; packaged without an external browser renderer.
 min_os_version: "1.6.0"
