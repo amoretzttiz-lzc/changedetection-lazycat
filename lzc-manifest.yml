@@ -20,8 +20,8 @@ application:
             autoSubmit: false
 services:
   changedetection:
-    # upstream: ghcr.io/dgtlmoon/changedetection.io:0.71.4
-    image: ghcr.io/dgtlmoon/changedetection.io:0.71.4
+    # upstream: ghcr.io/dgtlmoon/changedetection.io:0.71.5
+    image: ghcr.io/dgtlmoon/changedetection.io:0.71.5
     run_as: "1000:1000"
     command: python /lzcapp/pkg/content/start.py
     environment:
